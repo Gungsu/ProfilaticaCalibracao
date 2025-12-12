@@ -1,1 +1,8 @@
-pyinstaller --onefile --windowed --add-data "images/*;images" softwareInterface.py
+pyinstaller --onefile --windowed --add-data "images/*;images" --name "ManuProfilatica" --icon=icone.ico --version-file=versionfile.txt softwareInterface.py
+
+
+pyinstaller --onefile --windowed --add-data "images/*;images" --name "ManuProfilatica" --icon=icone.ico --version-file=versionfile.txt --hidden-import=serial.tools.list_ports softwareInterface.py
+
+
+versao com debug:
+pyinstaller --onefile --add-data "images/*;images" --name "ManuProfilatica_DEBUG" --icon=icone.ico --version-file=versionfile.txt --hidden-import=serial.tools.list_ports softwareInterface.py
