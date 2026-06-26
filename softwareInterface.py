@@ -27,8 +27,6 @@ class App(customtkinter.CTk):
         self.listPortasOLD = []
         self.serial_queue = queue.Queue()
         
-        self.bool_modoHands = False
-        
         self.title("Profilatica Manutencao")
         self.geometry("920x600")
         
@@ -128,7 +126,18 @@ class App(customtkinter.CTk):
         self.frame2_ns_entry = customtkinter.CTkEntry(self.second_frame,placeholder_text="Numero de serie",width=200)
         self.frame2_ns_entry.grid(row=2, column=1, padx=20, pady=20, sticky="ew")
         self.frame2_ns_entry.bind("<KeyRelease>",lambda event: self.mudaLed("NS:",self.add_alert_image_Y))
-        self.frame2_ns_entry.bind("<Return>",lambda event: self.enviaComando("NS:",self.frame2_ns_entry.get(),self.frame2_litro1_entry))
+        # Alterado o próximo foco para o campo de lote:
+        self.frame2_ns_entry.bind("<Return>",lambda event: self.enviaComando("NS:",self.frame2_ns_entry.get(),self.frame2_lote_entry))
+        
+        # Campo Lote (LO:) posicionado na linha 3
+        self.frame2_label_lote = customtkinter.CTkLabel(self.second_frame, text=" Lote:", image=self.add_alert_image_R,
+                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
+        self.frame2_label_lote.grid(row=3, column=0, padx=10, pady=20, sticky="ew")
+        
+        self.frame2_lote_entry = customtkinter.CTkEntry(self.second_frame, placeholder_text="Lote do produto", width=200)
+        self.frame2_lote_entry.grid(row=3, column=1, padx=20, pady=20, sticky="ew")
+        self.frame2_lote_entry.bind("<KeyRelease>", lambda event: self.mudaLed("LO:", self.add_alert_image_Y))
+        self.frame2_lote_entry.bind("<Return>", lambda event: self.enviaComando("LO:", self.frame2_lote_entry.get(), self.frame2_litro1_entry))
         
         self.frame2_label_alert = customtkinter.CTkLabel(self.second_frame, text="", compound="left", font=customtkinter.CTkFont(size=15, weight="normal"))
         self.frame2_label_alert.grid(row=0, column=1, padx=10, pady=20, sticky="ew")
@@ -188,65 +197,56 @@ class App(customtkinter.CTk):
         # create Calibracao frame
         self.third_frame = customtkinter.CTkFrame(self, corner_radius=0, fg_color="transparent")
         
-        self.cali_frame3_button_2 = customtkinter.CTkButton(self.third_frame, text="Modo Manut.", compound="right", image=self.image_icon_image,command=lambda: self.enviaComando("FW:","55"))
+        self.cali_frame3_button_2 = customtkinter.CTkButton(self.third_frame, text="Modo Manut.", compound="right", image=self.add_alert_image_Y, command=lambda: self.enviaComando("FW:","55"))
         self.cali_frame3_button_2.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         
         self.frame3_label_alert = customtkinter.CTkLabel(self.third_frame, text="", compound="left", font=customtkinter.CTkFont(size=15, weight="normal"))
         self.frame3_label_alert.grid(row=0, column=1, padx=10, pady=20, sticky="ew")
         
-        self.frame3_label_Dosagem1 = customtkinter.CTkLabel(self.third_frame, text=" Dosagem 1 [ml]:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Dosagem1.grid(row=1, column=0, padx=10, pady=20, sticky="ew")
+        # Entradas de Calibração (CB, F1, F2) Reorganizadas
+        self.frame3_label_CB = customtkinter.CTkLabel(self.third_frame, text="Bomba (CB):", image=self.add_alert_image_R, compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
+        self.frame3_label_CB.grid(row=1, column=0, padx=10, pady=20, sticky="ew")
         
-        self.frame3_dosa1_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Dosagem 1[ml]",width=130)
-        self.frame3_dosa1_entry.grid(row=1, column=1, padx=20, pady=20, sticky="ew")
-        self.frame3_dosa1_entry.configure(state="normal")
-        self.frame3_dosa1_entry.bind("<KeyRelease>",lambda event: self.mudaLed("P1:",self.add_alert_image_Y))
-        self.frame3_dosa1_entry.bind("<Return>",lambda event: self.enviaComando("P1:",self.frame3_dosa1_entry.get(),self.frame3_cali1_entry))
+        self.frame3_cb_entry = customtkinter.CTkEntry(self.third_frame, placeholder_text="Bomba (ml)", width=130)
+        self.frame3_cb_entry.grid(row=1, column=1, padx=20, pady=20, sticky="ew")
+        self.frame3_cb_entry.bind("<KeyRelease>", lambda event: self.mudaLed("CB:", self.add_alert_image_Y))
+        self.frame3_cb_entry.bind("<Return>", lambda event: self.enviaComando("CB:", self.frame3_cb_entry.get(), self.frame3_f1_entry))
         
-        self.frame3_label_Dosagem2 = customtkinter.CTkLabel(self.third_frame, text=" Dosagem 2 [ml]:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Dosagem2.grid(row=2, column=0, padx=10, pady=20, sticky="ew")
-        self.frame3_dosa2_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Dosagem 2[ml]",width=130)
-        self.frame3_dosa2_entry.grid(row=2, column=1, padx=20, pady=20, sticky="ew")
-        self.frame3_dosa2_entry.configure(state="normal")
-        # self.frame3_dosa2_entry.bind("<KeyRelease>",lambda event: self.mudaLed("P2:",self.add_alert_image_Y))
-        # self.frame3_dosa2_entry.bind("<Return>",lambda event: self.enviaComando("P2:",self.frame3_dosa2_entry.get()))
+        self.frame3_label_F1 = customtkinter.CTkLabel(self.third_frame, text="Flux. 1 (F1):", image=self.add_alert_image_R, compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
+        self.frame3_label_F1.grid(row=2, column=0, padx=10, pady=20, sticky="ew")
         
-        self.frame3_label_Dosagem3 = customtkinter.CTkLabel(self.third_frame, text=" Dosagem 3 [ml]:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Dosagem3.grid(row=3, column=0, padx=10, pady=20, sticky="ew")
-        self.frame3_dosa3_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Dosagem 3[ml]",width=130)
-        self.frame3_dosa3_entry.grid(row=3, column=1, padx=20, pady=20, sticky="ew")
-        self.frame3_dosa3_entry.configure(state="disabled")
-        # self.frame3_dosa3_entry.bind("<KeyRelease>",lambda event: self.mudaLed("P3:",self.add_alert_image_Y))
-        # self.frame3_dosa3_entry.bind("<Return>",lambda event: self.enviaComando("P3:",self.frame3_dosa3_entry.get()))
+        self.frame3_f1_entry = customtkinter.CTkEntry(self.third_frame, placeholder_text="Fluxometro", width=130)
+        self.frame3_f1_entry.grid(row=2, column=1, padx=20, pady=20, sticky="ew")
+        self.frame3_f1_entry.bind("<KeyRelease>", lambda event: self.mudaLed("F1:", self.add_alert_image_Y))
+        self.frame3_f1_entry.bind("<Return>", lambda event: self.enviaComando("F1:", self.frame3_f1_entry.get()))
         
-        self.frame3_label_Cali1 = customtkinter.CTkLabel(self.third_frame, text="Calibração 1:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Cali1.grid(row=1, column=2, padx=10, pady=20, sticky="ew")
+        self.frame3_label_F2 = customtkinter.CTkLabel(self.third_frame, text="Flux. Pulsos (F2):", image=self.add_alert_image_R, compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
+        self.frame3_label_F2.grid(row=3, column=0, padx=10, pady=20, sticky="ew")
         
-        self.frame3_cali1_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Calibração 1",width=130)
-        self.frame3_cali1_entry.grid(row=1, column=3, padx=20, pady=20, sticky="ew")
-        self.frame3_cali1_entry.bind("<KeyRelease>",lambda event: self.mudaLed("C1:",self.add_alert_image_Y))
-        self.frame3_cali1_entry.bind("<Return>",lambda event: self.enviaComando("C1:",self.frame3_cali1_entry.get(),self.frame3_cali2_entry))
+        self.frame3_label_SQ = customtkinter.CTkLabel(self.third_frame, text="Químico (SQ):", image=self.add_alert_image_R, compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
+        self.frame3_label_SQ.grid(row=4, column=0, padx=10, pady=20, sticky="ew")
         
-        self.frame3_label_Cali2 = customtkinter.CTkLabel(self.third_frame, text="Calibração 2:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Cali2.grid(row=2, column=2, padx=10, pady=20, sticky="ew")
+        self.frame3_sq_entry = customtkinter.CTkEntry(self.third_frame, placeholder_text="Aguardando...", width=130, state="disabled")
+        self.frame3_sq_entry.grid(row=4, column=1, padx=20, pady=20, sticky="ew")
         
-        self.frame3_cali2_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Calibração 2",width=130)
-        self.frame3_cali2_entry.grid(row=2, column=3, padx=20, pady=20, sticky="ew")
-        self.frame3_cali2_entry.bind("<KeyRelease>",lambda event: self.mudaLed("C2:",self.add_alert_image_Y))
-        self.frame3_cali2_entry.bind("<Return>",lambda event: self.enviaComando("C2:",self.frame3_cali2_entry.get(),self.frame3_cali3_entry))
+        # Campo F2 configurado como desabilitado
+        self.frame3_f2_entry = customtkinter.CTkEntry(self.third_frame, placeholder_text="Pulsos", width=130, state="disabled")
+        self.frame3_f2_entry.grid(row=3, column=1, padx=20, pady=20, sticky="ew")
+
+        # Botões de Ação Reposicionados
+        self.btn_start_cali_flux = customtkinter.CTkButton(self.third_frame, text="Start Cali. Fluxômetro", command=lambda: self.enviaComando("FW:","F"))
+        self.btn_start_cali_flux.grid(row=5, column=1, padx=10, pady=20, sticky="ew")
+
+        self.btn_start_cali_bomba = customtkinter.CTkButton(self.third_frame, text="Start Cali. Bomba", command=lambda: self.enviaComando("FW:","B"))
+        self.btn_start_cali_bomba.grid(row=5, column=0, padx=10, pady=20, sticky="ew")
         
-        self.frame3_label_Cali3 = customtkinter.CTkLabel(self.third_frame, text="Calibração 3:",image=self.add_alert_image_R,
-                                                             compound="left", font=customtkinter.CTkFont(size=15, weight="bold"))
-        self.frame3_label_Cali3.grid(row=3, column=2, padx=10, pady=20, sticky="ew")
-        self.frame3_cali3_entry = customtkinter.CTkEntry(self.third_frame,placeholder_text="Calibração 3",width=130)
-        self.frame3_cali3_entry.grid(row=3, column=3, padx=20, pady=20, sticky="ew")
-        self.frame3_cali3_entry.bind("<KeyRelease>",lambda event: self.mudaLed("C3:",self.add_alert_image_Y))
-        self.frame3_cali3_entry.bind("<Return>",lambda event: self.enviaComando("C3:",self.frame3_cali3_entry.get()))
+        # Novo botão de acionamento remoto
+        self.btn_remoto_b1 = customtkinter.CTkButton(self.third_frame, text="Botão 1", command=lambda: self.enviaComando("FW:","1"))
+        self.btn_remoto_b1.grid(row=6, column=0, padx=10, pady=20, sticky="ew")
+        self.btn_remoto_b2 = customtkinter.CTkButton(self.third_frame, text="Botão 2", command=lambda: self.enviaComando("FW:","2"))
+        self.btn_remoto_b2.grid(row=6, column=1, padx=10, pady=20, sticky="ew")
+        self.btn_remoto_b3 = customtkinter.CTkButton(self.third_frame, text="Botão 3", command=lambda: self.enviaComando("FW:","3"))
+        self.btn_remoto_b3.grid(row=6, column=2, padx=10, pady=20, sticky="ew")
 
         # Funções ao carregar a interface
         self.threadingLerPortaNova.start()
@@ -258,7 +258,7 @@ class App(customtkinter.CTk):
     def on_closing(self):
         if self.readSerial:
             self.switchManu = MODO_MANUTENCAO_DESLIGADO
-            self.enviaComando("FW:","55")
+            self.ser.write(b"FW:S\n") 
             print("Fechando porta serial...")
         self.lerporta = False
         self.destroy()
@@ -326,14 +326,24 @@ class App(customtkinter.CTk):
         
         #try:
         if self.readSerial:
+            try:
+                self.ser.write(b"FW:S\n")
+                self.ser.flush()     # Força o esvaziamento do buffer de saída do SO
+                time.sleep(0.05)
+            except:
+                pass
+            
             texto = f"A porta serial {porta} está fechada."
             self.switchManu = MODO_MANUTENCAO_DESLIGADO
-            self.enviaComando("FW:","55")
-            time.sleep(1)
-            threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
-            threadingAlerta.start()
             self.readSerial = False
             self.ser.close()
+            
+            # Atualiza o LED para Vermelho (Desligado)
+            self.cali_frame2_button_2.configure(image=self.add_alert_image_R)
+            self.cali_frame3_button_2.configure(image=self.add_alert_image_R)
+            
+            threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
+            threadingAlerta.start()
             self.home_frame_button_1.configure(text="Conectar")
         else:
             try:
@@ -371,12 +381,12 @@ class App(customtkinter.CTk):
         if self.setFocus:
             self.setFocus = False
             return
-        if campo == "C1:":
-            self.frame3_label_Cali1.configure(image=valor)
-        elif campo == "C2:":
-            self.frame3_label_Cali2.configure(image=valor)
-        elif campo == "C3:":
-            self.frame3_label_Cali3.configure(image=valor)
+        if campo == "CB:":
+            self.frame3_label_CB.configure(image=valor)
+        elif campo == "F1:":
+            self.frame3_label_F1.configure(image=valor)
+        elif campo == "F2:":
+            self.frame3_label_F2.configure(image=valor)
         elif campo == "L1:":
             self.frame2_label_Litro.configure(image=valor)
         elif campo == "L2:":
@@ -384,149 +394,86 @@ class App(customtkinter.CTk):
         elif campo == "L3:":
             self.frame2_label3_Litro.configure(image=valor)
         elif campo == "P1:":
-            self.frame3_label_Dosagem1.configure(image=valor)
             self.frame2_label_Dosagem1.configure(image=valor)
         elif campo == "P2:":
-            self.frame3_label_Dosagem2.configure(image=valor)
             self.frame2_label_Dosagem2.configure(image=valor)
         elif campo == "P3:":
-            self.frame3_label_Dosagem3.configure(image=valor)
             self.frame2_label_Dosagem3.configure(image=valor)
         elif campo == "NP:":
             self.frame2_label_produto.configure(image=valor)
         elif campo == "NS:":
             self.frame2_label_ns.configure(image=valor)
-    
-    def modoHands(self):
-        print("############ modoHands #############")
-        self.bool_modoHands = True
-        self.frame2_label_produto.configure(text=" Equipamento:")
-        self.frame2_label_ns.configure(text=" Escopo ID:")
-        self.frame2_ns_entry.configure(state="normal",placeholder_text="Escopo ID")
-        self.frame2_label_Litro.configure(text=" ID do dispositivo:")
-        self.frame2_litro1_entry.configure(state="normal",placeholder_text="ID do dispositivo")
-        self.frame2_label2_Litro.configure(text=" Chave:")
-        self.frame2_litro2_entry.configure(state="normal",placeholder_text="Chave")
-        self.frame2_label3_Litro.configure(text=" SSID:")
-        self.frame2_litro3_entry.configure(state="normal",placeholder_text="SSID")
-        self.frame2_label_Dosagem3.configure(text=" Senha:")
-        self.frame2_dosa3_entry.configure(state="normal",placeholder_text="Senha")
-        
-        self.frame3_dosa1_entry.configure(state="normal",placeholder_text="Dosagem 1")
-        
-        #desativar
-        self.frame2_label_Dosagem1.configure(text="")
-        self.frame2_dosa1_entry.delete(0,16)
-        self.frame2_dosa1_entry.configure(state="disabled")
-        self.frame2_label_Dosagem2.configure(text="")
-        self.frame2_dosa2_entry.delete(0,16)
-        self.frame2_dosa2_entry.configure(state="disabled")
-        self.frame3_label_Dosagem2.configure(text="")
-        self.frame3_dosa2_entry.delete(0,16)
-        self.frame3_dosa2_entry.configure(state="disabled", placeholder_text="")
-        self.frame3_label_Dosagem3.configure(text="")
-        self.frame3_dosa3_entry.delete(0,16)
-        self.frame3_dosa3_entry.configure(state="disabled", placeholder_text="")
-        self.frame3_label_Cali2.configure(text="")
-        self.frame3_cali2_entry.delete(0,16)
-        self.frame3_cali2_entry.configure(state="disabled", placeholder_text="")
-        self.frame3_label_Cali3.configure(text="")
-        self.frame3_cali3_entry.delete(0,16)
-        self.frame3_cali3_entry.configure(state="disabled", placeholder_text="")
+        elif campo == "LO:":
+            self.frame2_label_lote.configure(image=valor)
     
     def preencheCampo(self,campo,valor):
         convValor = valor
-        if self.bool_modoHands:
-            strValor = str(float(convValor/10))
+        if campo == b"NP:" or campo == b"NS:" or campo == b"LO:":
+            strValor = valor
         else:
-            if campo == b"NP:" or campo == b"NS:":
-                strValor = valor
-            else:
-                strValor = convValor.decode('utf-8')
-        
-        if campo == b"C1:":
-            self.frame3_cali1_entry.delete(0,16)
-            self.frame3_cali1_entry.insert(0,strValor)
-            self.frame3_label_Cali1.configure(image=self.add_alert_image_G)
-        elif campo == b"C2:":
-            self.frame3_cali2_entry.delete(0,16)
-            self.frame3_cali2_entry.insert(0,strValor)
-            self.frame3_label_Cali2.configure(image=self.add_alert_image_G)
-        elif campo == b"C3:":
-            self.frame3_cali3_entry.delete(0,16)
-            self.frame3_cali3_entry.insert(0,strValor)
-            self.frame3_label_Cali3.configure(image=self.add_alert_image_G)
+            strValor = convValor.decode('utf-8')
+        if campo in [b"CB:", b"P1:", b"P2:", b"P3:"]:
+            try:
+                # Retorna valor da PCB para escala original na interface com vírgula
+                strValorFormatado = str(float(strValor) / 10).replace('.', ',')
+            except ValueError:
+                strValorFormatado = strValor
+
+            if campo == b"CB:":
+                self.frame3_cb_entry.delete(0,16)
+                self.frame3_cb_entry.insert(0,strValorFormatado)
+                self.frame3_label_CB.configure(image=self.add_alert_image_G)
+            elif campo == b"P1:":
+                self.frame2_dosa1_entry.delete(0,16)
+                self.frame2_dosa1_entry.insert(0,strValorFormatado)
+                self.frame2_label_Dosagem1.configure(image=self.add_alert_image_G)
+            elif campo == b"P2:":
+                self.frame2_dosa2_entry.delete(0,16)
+                self.frame2_dosa2_entry.insert(0,strValorFormatado)
+                self.frame2_label_Dosagem2.configure(image=self.add_alert_image_G)
+            elif campo == b"P3:":
+                self.frame2_dosa3_entry.configure(state="normal")
+                self.frame2_dosa3_entry.delete(0,16)
+                self.frame2_dosa3_entry.insert(0,strValorFormatado)
+                self.frame2_label_Dosagem3.configure(image=self.add_alert_image_G)
+        elif campo == b"F1:":
+            self.frame3_f1_entry.delete(0,16)
+            self.frame3_f1_entry.insert(0,strValor)
+            self.frame3_label_F1.configure(image=self.add_alert_image_G)
+        elif campo == b"F2:":
+            self.frame3_f2_entry.configure(state="normal") # Habilita para escrita interna
+            self.frame3_f2_entry.delete(0,16)
+            self.frame3_f2_entry.insert(0,strValor)
+            self.frame3_f2_entry.configure(state="disabled") # Bloqueia novamente para o usuário
+            self.frame3_label_F2.configure(image=self.add_alert_image_G)
+        elif campo == b"SQ:":
+            self.frame3_sq_entry.configure(state="normal")
+            self.frame3_sq_entry.delete(0, 16)
+            self.frame3_sq_entry.insert(0, strValor)
+            self.frame3_sq_entry.configure(state="disabled")
+            self.frame3_label_SQ.configure(image=self.add_alert_image_G)
         elif campo == b"L1:":
             self.frame2_litro1_entry.delete(0,16)
-            if self.bool_modoHands:
-                self.frame2_litro1_entry.insert(0,valor.decode('utf-8'))
-            else:
-                self.frame2_litro1_entry.insert(0,str(int(strValor)))
+            self.frame2_litro1_entry.insert(0,str(int(strValor)))
             self.frame2_label_Litro.configure(image=self.add_alert_image_G)
         elif campo == b"L2:":
             self.frame2_litro2_entry.delete(0,16)
-            if self.bool_modoHands:
-                self.frame2_litro2_entry.insert(0,valor.decode('utf-8'))
-            else:
-                self.frame2_litro2_entry.insert(0,str(int(strValor)))
+            self.frame2_litro2_entry.insert(0,str(int(strValor)))
             self.frame2_label2_Litro.configure(image=self.add_alert_image_G)
         elif campo == b"L3:":
             self.frame2_litro3_entry.delete(0,16)
-            if self.bool_modoHands:
-                self.frame2_litro3_entry.insert(0,valor.decode('utf-8'))
-            else:
-                self.frame2_litro3_entry.insert(0,str(int(strValor)))
+            self.frame2_litro3_entry.insert(0,str(int(strValor)))
             self.frame2_label3_Litro.configure(image=self.add_alert_image_G)
         elif campo == b"L4:":
             pass
-        elif campo == b"P1:":
-            self.frame3_dosa1_entry.configure(state="normal")
-            self.frame3_dosa1_entry.delete(0,16)
-            self.frame2_dosa1_entry.delete(0,16)
-            if self.bool_modoHands:
-                self.frame3_dosa1_entry.insert(0,str(float(strValor)))
-                self.frame2_dosa1_entry.insert(0,str(float(strValor)))
-            else:
-                self.frame2_dosa1_entry.insert(0,strValor)
-                self.frame3_dosa1_entry.insert(0,strValor)
-                self.frame3_dosa1_entry.configure(state="disabled")
-            self.frame2_label_Dosagem1.configure(image=self.add_alert_image_G)
-            self.frame3_label_Dosagem1.configure(image=self.add_alert_image_G)
-        elif campo == b"P2:":
-            self.frame3_dosa2_entry.configure(state="normal")
-            self.frame3_dosa2_entry.delete(0,16)
-            self.frame2_dosa2_entry.delete(0,16)
-            self.frame2_dosa2_entry.insert(0,strValor)
-            self.frame3_dosa2_entry.insert(0,strValor)
-            self.frame3_dosa2_entry.configure(state="disabled")
-            self.frame2_label_Dosagem2.configure(image=self.add_alert_image_G)
-            self.frame3_label_Dosagem2.configure(image=self.add_alert_image_G)
-        elif campo == b"P3:":
-            self.frame3_dosa3_entry.configure(state="normal")
-            self.frame2_dosa3_entry.configure(state="normal")
-            self.frame3_dosa3_entry.delete(0,16)
-            self.frame2_dosa3_entry.delete(0,16)
-            if self.bool_modoHands:
-                self.frame2_dosa3_entry.insert(0,valor.decode('utf-8'))
-                self.frame3_dosa3_entry.configure(state="disabled")
-            else:
-                self.frame2_dosa3_entry.insert(0,strValor)
-                self.frame2_dosa3_entry.configure(state="normal")
-                self.frame3_dosa3_entry.insert(0,strValor)
-            self.frame2_label_Dosagem3.configure(image=self.add_alert_image_G)
-            self.frame3_label_Dosagem3.configure(image=self.add_alert_image_G)
         elif campo == b"NP:":
             texto = ""
             for x in valor:
                 if x>=48 and x<=122:
                     texto += chr(x)
-            if texto == "HANDS11":
-                self.modoHands()
             self.frame2_produto_entry.delete(0,16)
             self.frame2_produto_entry.insert(0,texto)
             self.frame2_label_produto.configure(image=self.add_alert_image_G)
-            if self.bool_modoHands:
-                self.frame2_produto_entry.configure(state="disabled")
         elif campo == b"NS:":
             self.frame2_ns_entry.delete(0,16)
             texto = ""
@@ -535,6 +482,14 @@ class App(customtkinter.CTk):
                     texto += chr(x)
             self.frame2_ns_entry.insert(0,texto)
             self.frame2_label_ns.configure(image=self.add_alert_image_G)
+        elif campo == b"LO:":
+            self.frame2_lote_entry.delete(0,16)
+            texto = ""
+            for x in valor:
+                if x>=48 and x<=122:
+                    texto += chr(x)
+            self.frame2_lote_entry.insert(0,texto)
+            self.frame2_label_lote.configure(image=self.add_alert_image_G)
         elif campo == b"OK":
             threadingAlerta = threading.Thread(target=self.limparAlerta,args=("Comando recebido...",))
             threadingAlerta.start()
@@ -554,8 +509,8 @@ class App(customtkinter.CTk):
             threadingAlerta = threading.Thread(target=self.limparAlerta,args=(strAlerta,))
             threadingAlerta.start()
     
-    def separaCMDdeValor(self,linha):
-        listaDeDados = {b"NOK",b"OK",b"C1:",b"C2:",b"C3:",b"L1:",b"L2:",b"L3:",b"L4:",b"P1:",b"P2:",b"P3:",b"NP:",b"NS:",b"DB:"}
+    def separaCMDdeValor(self, linha):
+        listaDeDados = {b"NOK", b"OK", b"CB:", b"F1:", b"F2:", b"SQ:", b"L1:", b"L2:", b"L3:", b"L4:", b"P1:", b"P2:", b"P3:", b"NP:", b"NS:", b"LO:", b"DB:"}
         contadorMax = listaDeDados.__len__()
         cont = 0
         for i in listaDeDados:
@@ -619,81 +574,53 @@ class App(customtkinter.CTk):
     def enviaComando(self,comando,valor,nextFocus=None):
         self.setFocus = True
         if self.readSerial:
-            if self.bool_modoHands:
-                init = "{"
-                end = "\"}\n"
-                if comando=="FW:":
-                    valor = self.switchManu+'\n'
+            if comando=="FW:":
+                if valor == "55": # Apenas faz o toggle se vier da interface de manutenção
                     if self.switchManu == MODO_MANUTENCAO_DESLIGADO:
                         self.switchManu = MODO_MANUTENCAO_LIGADO
-                        self.cali_frame2_button_2.configure(image=self.add_alert_image_G)
-                        self.cali_frame3_button_2.configure(image=self.add_alert_image_G)
-                        texto = "Manutenção ligado (dados recebidos)..."
-                        threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
-                        threadingAlerta.start()
-                    else:
-                        self.switchManu = MODO_MANUTENCAO_DESLIGADO
-                        self.cali_frame2_button_2.configure(image=self.add_alert_image_R)
-                        self.cali_frame3_button_2.configure(image=self.add_alert_image_R)
-                        texto = "Manutenção desligado (dados salvos)..."
-                        threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
-                        threadingAlerta.start()
-                    valor = str(valor)
-                    vlrByte = int(valor).to_bytes(1, 'big')
-                    cmdByte = comando.encode('utf-8')
-                    stringUnica = cmdByte+vlrByte
-                    stringUnica += b'\n'
-                    self.ser.write(stringUnica)
-                elif comando=="L1:" or comando=="L2:" or comando=="L3:" or comando=="P3:" or comando=="NS:" or comando=="C1:" or comando=="P1:":
-                    list = ["L1:","L2:","L3:","P3:","NS:","C1:","P1:"]
-                    listTraduct = ["\"iot_conf_did\":\"","\"iot_conf_dkey\":\"","\"ssid\":\"","\"pass\":\"","\"dps_id_scope\":\"","\"calib\":\"","\"confml\":\""]
-                    if comando in list:
-                        posicao = list.index(comando)
-                        comando = init +listTraduct[posicao]
-                        cmdByte = comando.encode('utf-8')
-                        vlrByte = valor + end
-                    else:
-                        self.limparAlerta("Comando inválido...")
-                        return
-                    cmdStr = str(cmdByte.decode('utf-8'))
-                    stringToda = cmdStr + vlrByte
-                    self.ser.write(stringToda.encode('utf-8'))
-            else:
-                if comando=="FW:":
-                    valor = self.switchManu
-                    if self.switchManu == MODO_MANUTENCAO_DESLIGADO:
-                        self.switchManu = MODO_MANUTENCAO_LIGADO
-                        self.cali_frame2_button_2.configure(image=self.add_alert_image_R)
-                        self.cali_frame3_button_2.configure(image=self.add_alert_image_R)
-                        texto = "Manutenção desligado..."
-                        threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
-                        threadingAlerta.start()
-                    else:
-                        self.switchManu = MODO_MANUTENCAO_DESLIGADO
                         self.cali_frame2_button_2.configure(image=self.add_alert_image_G)
                         self.cali_frame3_button_2.configure(image=self.add_alert_image_G)
                         texto = "Manutenção ligado..."
-                        threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
-                        threadingAlerta.start()
-                    valor = str(valor)
-                    #vlrInt = int(valor)
-                    #vlrByte = vlrInt.to_bytes(1, 'big')
-                elif comando=="L1:" or comando=="L2:" or comando=="L3:":
-                    #valor = int(int(valor)/100)
-                    valor = str(valor)
-                    vlrInt = int(valor)
-                    vlrByte = vlrInt.to_bytes(2, 'big')
-                elif comando=="NS:" or comando=="NP:":
-                    valor = str(valor)
-                    vlrByte = valor
+                        valor = MODO_MANUTENCAO_LIGADO # Envia FW:R
+                    else:
+                        # Se está ligado, vamos desligar ('S')
+                        self.switchManu = MODO_MANUTENCAO_DESLIGADO
+                        self.cali_frame2_button_2.configure(image=self.add_alert_image_R)
+                        self.cali_frame3_button_2.configure(image=self.add_alert_image_R)
+                        texto = "Manutenção desligado..."
+                        valor = MODO_MANUTENCAO_DESLIGADO # Envia FW:S
+                    
+                    threadingAlerta = threading.Thread(target=self.limparAlerta,args=(texto,))
+                    threadingAlerta.start()
+                    valor = str(self.switchManu)
                 else:
+                    # Se for 'F' ou 'B', apenas passa o valor adiante
                     valor = str(valor)
-                    #vlrInt = int(valor)
-                    #vlrByte = vlrInt.to_bytes(1, 'big')
-                
-                comando += valor+'\n'
-                cmdByte = comando.encode('utf-8')
-                self.ser.write(cmdByte)
+
+            elif comando=="L1:" or comando=="L2:" or comando=="L3:":
+                #valor = int(int(valor)/100)
+                valor = str(valor)
+                vlrInt = int(valor)
+                vlrByte = vlrInt.to_bytes(2, 'big')
+            elif comando=="NS:" or comando=="NP:":
+                valor = str(valor)
+                vlrByte = valor
+            elif comando in ["CB:", "P1:", "P2:", "P3:"]:
+                try:
+                    # Substitui vírgula por ponto, converte para float, multiplica por 10 e converte para inteiro
+                    valor_float = float(str(valor).replace(',', '.'))
+                    valor = str(int(round(valor_float * 10)))
+                except ValueError:
+                    self.limparAlerta("Valor numérico inválido.")
+                    return
+            else:
+                valor = str(valor)
+                #vlrInt = int(valor)
+                #vlrByte = vlrInt.to_bytes(1, 'big')
+            
+            comando += valor+'\n'
+            cmdByte = comando.encode('utf-8')
+            self.ser.write(cmdByte)
         else:
             threadingAlerta = threading.Thread(target=self.limparAlerta,args=("Necessario conexao!",))
             threadingAlerta.start()
